@@ -941,3 +941,18 @@ first-stop spread among the top 10, simulated 4.8% vs real 7.2%.
 
 New: a reactive rival covers a nearby stop on the next lap; no cover when switched off, when its
 own stop is too far, when the neighbour is not close, or when the car is not reactive.
+
+## 2026-11-21: Las Vegas weekend (practice and qualifying)
+
+### Update (`python -m f1agent.update --compounds ...`)
+
+- OpenF1: Practice 1 (20 laps), Practice 2 (413) and Practice 3 (633) downloaded; 102,655 clean laps in total.
+- Pirelli confirmed the 2025 nominations for the last three races: Las Vegas C3/C4/C5, Qatar C1/C2/C3, Abu Dhabi C3/C4/C5 (now marked official).
+- Real starting grid from qualifying, penalties applied: VER on pole, RUS second, NOR third; ANT starts 6th and PIA 17th despite faster laps.
+- Prediction log, Las Vegas (track 15.4 °C, pit loss 23.1 s): one stop, M8 → H42, first-stop window laps 8–42 (the same flat-cost effect as in earlier races).
+- Finishing order with the real grid: VER (win 57.5%, podium 82.9%), RUS (14.4%, 54.2%), HAD, ANT, NOR (7.9%, 40.1%).
+
+### Unit tests: 88 passed (3 fixed)
+
+Three tests assumed Las Vegas still had an estimated grid; once qualifying was saved they failed.
+They now pick the first upcoming race without a qualifying grid, and skip when none is left.

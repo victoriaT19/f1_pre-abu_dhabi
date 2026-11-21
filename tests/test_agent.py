@@ -36,11 +36,18 @@ def test_predict_past_race_uses_only_earlier_races_and_reports_actual():
 
 
 def test_predict_future_race_with_and_without_grid():
-    prov = T.predict_race(2026, "Las Vegas")
+    from f1agent import planner as P
+    s = P.store()
+    saved = set(s.grids["meeting_name"]) if len(s.grids) else set()
+    names = [u.meeting_name for u in s.upcoming.itertuples() if u.meeting_name not in saved]
+    if not names:
+        pytest.skip("every upcoming race already has its qualifying grid")
+    event = names[0]
+    prov = T.predict_race(2026, event)
     assert "provisório" in prov["note"]
     grid = [{"driver": x["driver"], "position": i + 1}
             for i, x in enumerate(reversed(prov["prediction"]))]
-    given = T.predict_race(2026, "Las Vegas", grid=grid)
+    given = T.predict_race(2026, event, grid=grid)
     assert "informado" in given["note"]
     assert given["prediction"] != prov["prediction"]
 

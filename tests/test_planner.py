@@ -13,6 +13,15 @@ from f1agent import planner as P  # noqa: E402
 NEXT = "next:Las Vegas Grand Prix"
 
 
+def race_without_grid():
+    s = P.store()
+    saved = set(zip(s.grids["year"], s.grids["meeting_name"])) if len(s.grids) else set()
+    names = [u.meeting_name for u in s.upcoming.itertuples() if (u.year, u.meeting_name) not in saved]
+    if not names:
+        pytest.skip("every upcoming race already has its qualifying grid")
+    return names[0]
+
+
 def past_key():
     return next(k for _, k in P.race_choices() if k.startswith("past"))
 
@@ -45,7 +54,7 @@ def test_strategy_text_round_trip():
 
 
 def test_upcoming_grid_is_estimated_and_ordered_by_pace():
-    drivers, base, real = P.field(NEXT)
+    drivers, base, real = P.field(f"next:{race_without_grid()}")
     assert not real
     assert base == sorted(base) and base[0] == 0.0
     assert len(set(drivers)) == len(drivers)

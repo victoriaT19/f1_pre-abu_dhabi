@@ -14,6 +14,15 @@ from f1agent.update import sessions_seen, set_compounds  # noqa: E402
 NEXT = "next:Las Vegas Grand Prix"
 
 
+def race_without_grid():
+    s = P.store()
+    saved = set(zip(s.grids["year"], s.grids["meeting_name"])) if len(s.grids) else set()
+    names = [u.meeting_name for u in s.upcoming.itertuples() if (u.year, u.meeting_name) not in saved]
+    if not names:
+        pytest.skip("every upcoming race already has its qualifying grid")
+    return names[0]
+
+
 def test_set_compounds_marks_the_nomination_official():
     up = pd.DataFrame([{"meeting_name": "Las Vegas Grand Prix", "hard": "C3", "medium": "C4", "soft": "C5",
                         "compounds_status": "provisional: 2025 nomination"}])
@@ -32,15 +41,16 @@ def test_sessions_seen_lists_practice_and_qualifying():
 
 def test_real_qualifying_grid_replaces_the_estimate():
     s = P.store()
-    drivers, _, real = P.field(NEXT)
+    name = race_without_grid()
+    drivers, _, real = P.field(f"next:{name}")
     assert not real
     saved = s.grids
     try:
         order = list(reversed(drivers))  # a grid clearly different from the estimate
-        s.grids = pd.DataFrame({"year": 2026, "meeting_name": "Las Vegas Grand Prix", "driver": order,
+        s.grids = pd.DataFrame({"year": 2026, "meeting_name": name, "driver": order,
                                 "grid": range(1, len(order) + 1),
                                 "quali_time_s": [93.0 + 0.1 * i for i in range(len(order))]})
-        got, base, real = P.field(NEXT)
+        got, base, real = P.field(f"next:{name}")
         assert real and got == order and len(base) == len(order)
     finally:
         s.grids = saved
